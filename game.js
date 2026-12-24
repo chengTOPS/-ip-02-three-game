@@ -1,3 +1,4 @@
+const assetUrl=function(p){return (window.ASSET_MAP&&window.ASSET_MAP[p])||p;};
 /* ============================================================
  * 狙击外星人 · CAMO  ——  真实街景找茬射击
  * 外星人取所在建筑颜色染色融入场景，只靠眼睛/呼吸暴露
@@ -85,7 +86,7 @@ const Sound=(()=>{
   const pools={shot:[],hurt:[]},cursors={shot:0,hurt:0};
   (function preloadSfx(){
     try{
-      const cfg={shot:['assets/sfx/gunshot.wav',5],hurt:['assets/sfx/hurt.wav',4]};
+      const cfg={shot:[assetUrl('assets/sfx/gunshot.wav'),5],hurt:[assetUrl('assets/sfx/hurt.wav'),4]};
       for(const k in cfg)for(let i=0;i<cfg[k][1];i++){const a=new Audio(cfg[k][0]);a.preload='auto';pools[k].push(a);}
     }catch(e){}
   })();
@@ -130,9 +131,9 @@ const Sound=(()=>{
 // ---------- 预加载素材 ----------
 function loadImage(src){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src;});}
 async function preload(){
-  alienSprite=await loadImage('assets/alien_cut.png');
+  alienSprite=await loadImage(assetUrl('assets/alien_cut.png'));
   await Promise.all([1,2,3,4,5,6,7,8,9,10].map(async i=>{
-    sceneCache[i]=await loadImage(`assets/scenes/s${i}.jpg`);
+    sceneCache[i]=await loadImage(assetUrl(`assets/scenes/s${i}.jpg`));
   }));
 }
 
@@ -265,7 +266,7 @@ function startLevel(idx){
   // 竖屏：场景图 9:16 整张铺满画布，一屏看全（无需拖动，所有外星人都在视野里）
   sw=W; sh=H;
   sceneImg=sceneCache[n]||null;
-  if(!sceneImg){sceneImg=new Image();sceneImg.src=`assets/scenes/s${n}.jpg`;}
+  if(!sceneImg){sceneImg=new Image();sceneImg.src=assetUrl(`assets/scenes/s${n}.jpg`);}
   // 用 SCENE_SPOTS 生成外星人：整张图均匀随机分布，每只取所在位置的精确颜色。
   // 均匀选点（不再偏向高饱和区）：斑马线→白、蓝楼→蓝、招牌→红、灰楼→灰，各自融入背景。
   const spots=SCENE_SPOTS[String(n)]||SCENE_SPOTS['1'];
@@ -310,7 +311,7 @@ function startLevel(idx){
   showSub(cfg.desc,3000);
   // 使用武器库中选中的枪（低模透明图）
   const w=WEAPONS[clamp(save.weapon,0,WEAPONS.length-1)]||WEAPONS[0];
-  loadImage('assets/armory/'+w.f).then(im=>{gunImg=im;});
+  loadImage(assetUrl('assets/armory/'+w.f)).then(im=>{gunImg=im;});
   Sound.click();
 }
 function sceneCanvasHeight(baseW){ // s*.jpg 为完整原图 1152 x 2048
@@ -413,9 +414,9 @@ function showMenu(){
     if(!lock)el.onclick=()=>{Sound.unlock();Sound.click();startLevel(i-1);};
     grid.appendChild(el);
   }
-  $('mbg').src='assets/scenes/s1.jpg';
+  $('mbg').src=assetUrl('assets/scenes/s1.jpg');
   const w=WEAPONS[clamp(save.weapon,0,WEAPONS.length-1)]||WEAPONS[0];
-  $('menuGun').src='assets/armory/'+w.f;
+  $('menuGun').src=assetUrl('assets/armory/'+w.f);
 }
 
 // ---------- 武器库 ----------
@@ -425,7 +426,7 @@ function renderArmory(){
   WEAPONS.forEach((w,i)=>{
     const el=document.createElement('div');
     el.className='wp'+(i===armoryPick?' sel':'');
-    el.innerHTML=`<div class="tick">✓</div><img src="assets/armory/${w.f}" alt=""><div class="nm">${w.name}</div>`;
+    el.innerHTML=`<div class="tick">✓</div><img src="${assetUrl('assets/armory/'+w.f)}" alt=""><div class="nm">${w.name}</div>`;
     el.onclick=()=>{armoryPick=i;Sound.click();renderArmory();
       $('wpCur').textContent='已选：'+WEAPONS[i].name;};
     grid.appendChild(el);
@@ -436,7 +437,7 @@ function openArmory(){Sound.unlock();Sound.click();armoryPick=clamp(save.weapon,
 function closeArmory(commit){
   Sound.click();hideLayers();showLayer('menu');
   if(commit){save.weapon=armoryPick;persist();
-    const w=WEAPONS[armoryPick];$('menuGun').src='assets/armory/'+w.f;
+    const w=WEAPONS[armoryPick];$('menuGun').src=assetUrl('assets/armory/'+w.f);
     toast('已装备 '+w.name);}
 }
 function playIntro(){
